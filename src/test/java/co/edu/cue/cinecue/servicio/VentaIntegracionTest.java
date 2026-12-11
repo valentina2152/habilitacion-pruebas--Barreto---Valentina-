@@ -83,7 +83,15 @@ void aplicaElDescuentoDelMiercoles() {
     Venta ventaGuardada = ventas.findById(venta.id()).orElseThrow();
     assertThat(ventaGuardada.getTotal()).isEqualTo(25600L);
 }
+@Test
+void quedanCeroSillas() {
+    crearFuncion("F-504", TipoSala.DOS_D, LocalDate.of(2026, 12, 18), 2);
 
+    servicio.vender("F-504", 2, 30, false, "ana@correo.com");
+
+    Funcion funcion = funciones.findById("F-504").orElseThrow();
+    assertThat(funcion.getSillasDisponibles()).isEqualTo(0);
+}
     private Funcion crearFuncion(String codigo, TipoSala sala, LocalDate fecha, int sillas) {
         return funciones.save(new Funcion(codigo, "Película de prueba", sala, fecha, sillas));
     }
