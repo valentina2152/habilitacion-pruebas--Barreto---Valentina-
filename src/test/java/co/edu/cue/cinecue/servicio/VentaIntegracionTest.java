@@ -2,7 +2,7 @@
 package co.edu.cue.cinecue.servicio;
 
 import static org.assertj.core.api.Assertions.assertThat;
-
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import co.edu.cue.cinecue.modelo.Funcion;
 import co.edu.cue.cinecue.modelo.TipoSala;
 import co.edu.cue.cinecue.modelo.Venta;
@@ -56,6 +56,21 @@ class VentaIntegracionTest {
         Funcion funcion = funciones.findById("F-501").orElseThrow();
         assertThat(funcion.getSillasDisponibles()).isEqualTo(47);
     }
+
+    @Test
+void rechazaLaVentaSiNoAlcanzanLasSillas() {
+    
+    crearFuncion("F-502", TipoSala.DOS_D, LocalDate.of(2026, 12, 18), 4);
+
+    assertThatThrownBy(() ->
+            servicio.vender("F-502", 5, 30, false, "ana@correo.com"))
+            .isInstanceOf(OperacionNoPermitidaException.class)
+            .hasMessage("Solo quedan 4 sillas para la función F-502");
+
+    assertThat(ventas.count()).isEqualTo(0L);
+    Funcion funcion = funciones.findById("F-502").orElseThrow();
+    assertThat(funcion.getSillasDisponibles()).isEqualTo(4);
+}
 
     private Funcion crearFuncion(String codigo, TipoSala sala, LocalDate fecha, int sillas) {
         return funciones.save(new Funcion(codigo, "Película de prueba", sala, fecha, sillas));
