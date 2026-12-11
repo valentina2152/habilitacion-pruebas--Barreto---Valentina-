@@ -54,4 +54,38 @@ void creaUnaVenta() throws Exception {
             .andExpect(jsonPath("$.total").value(24000))
             .andExpect(jsonPath("$.estado").value("ACTIVA"));
 }
+@Test
+void rechazaVentaSinCorreo() throws Exception {
+    String datos = """
+            {
+                "codigoFuncion": "F-102",
+                "cantidad": 2,
+                "edad": 30
+            }
+            """;
+
+    mockMvc.perform(post("/api/ventas")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(datos))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.mensaje").value("El correo es obligatorio"));
+}
+
+@Test
+void rechazaVentaConOnceBoletas() throws Exception {
+    String datos = """
+            {
+                "codigoFuncion": "F-102",
+                "cantidad": 11,
+                "edad": 30,
+                "correo": "ana@correo.com"
+            }
+            """;
+
+    mockMvc.perform(post("/api/ventas")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(datos))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.mensaje").value("La cantidad de boletas debe estar entre 1 y 10"));
+}
 }
