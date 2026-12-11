@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import co.edu.cue.cinecue.modelo.Funcion;
 import co.edu.cue.cinecue.modelo.TipoSala;
+import co.edu.cue.cinecue.modelo.Venta;
 import co.edu.cue.cinecue.repositorio.FuncionRepositorio;
 import co.edu.cue.cinecue.repositorio.VentaRepositorio;
 import java.time.LocalDate;
@@ -36,6 +37,24 @@ class VentaIntegracionTest {
         assertThat(anulada.estado()).isEqualTo("ANULADA");
         assertThat(ventas.findById(venta.id()).orElseThrow().estaAnulada()).isTrue();
         assertThat(funciones.findById("F-900").orElseThrow().getSillasDisponibles()).isEqualTo(10);
+    }
+
+    @Test
+    void guardaLaVentaYDescuentaLasSillas() {
+        crearFuncion("F-501", TipoSala.DOS_D, LocalDate.of(2026, 12, 18), 50);
+        DetalleVenta venta = servicio.vender("F-501", 3, 30, false, "ana@correo.com");
+
+        assertThat(venta.total()).isEqualTo(36000L);
+
+        
+        Venta ventaGuardada = ventas.findById(venta.id()).orElseThrow();
+        assertThat(ventaGuardada.getTotal()).isEqualTo(36000L);
+        assertThat(ventaGuardada.getCantidad()).isEqualTo(3);
+        assertThat(ventaGuardada.getCorreo()).isEqualTo("ana@correo.com");
+
+      
+        Funcion funcion = funciones.findById("F-501").orElseThrow();
+        assertThat(funcion.getSillasDisponibles()).isEqualTo(47);
     }
 
     private Funcion crearFuncion(String codigo, TipoSala sala, LocalDate fecha, int sillas) {
